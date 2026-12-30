@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mask Hood — Whitelist</title>
+  <style>
+    :root { --bg:#0c0f0a; --card:#151a12; --lime:#ccff00; --text:#f4f7ef; --muted:#a7b29d; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:760px; margin:40px auto; padding:20px; }
+    .card { background:var(--card); border:1px solid #283320; border-radius:16px; padding:24px; }
+    .badge { display:inline-block; background:var(--lime); color:#0c0f0a; font-weight:700; padding:4px 10px; border-radius:999px; font-size:12px; }
+    .btn { display:inline-block; padding:12px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; text-decoration:none; }
+    .btn-lime { background:var(--lime); color:#0c0f0a; }
+    .btn-dark { background:#222b1c; color:var(--text); border:1px solid #39472f; }
+    input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0 14px; border-radius:10px; border:1px solid #324029; background:#0d110b; color:var(--text); }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    #msg { margin-top:12px; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">WHITELIST OPEN</span>
+      <h1>Mask Hood NFT Collection</h1>
+      <p style="color:var(--muted)">
+        3D mask NFT collection with pre-reveal mystery drops. Follow our X, submit your EVM wallet, share the promo post, and paste your post link below.
+      </p>
+      <div class="row">
+        <a class="btn btn-dark" href="https://opensea.io/collection/YOUR_OPENSEA_SLUG" target="_blank" rel="noopener">View on OpenSea</a>
+        <a class="btn btn-lime" id="followBtn" href="https://x.com/intent/follow?screen_name=YOUR_X_HANDLE" target="_blank" rel="noopener">1. Follow on X</a>
+      </div>
+
+      <form id="wlForm">
+        <label>EVM Wallet Address (0x...)</label>
+        <input type="text" id="wallet" placeholder="0x1234...abcd" required />
+
+        <label>Your X Handle (optional)</label>
+        <input type="text" id="handle" placeholder="@username" />
+
+        <div class="row">
+          <button type="button" class="btn btn-dark" id="tweetBtn">2. Open Pre-Filled X Post</button>
+        </div>
+
+        <label>Submitted X Post Link</label>
+        <input type="url" id="tweetUrl" placeholder="https://x.com/username/status/123456789" required />
+
+        <button type="submit" class="btn btn-lime">3. Submit Whitelist</button>
+        <div id="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHsLNJtBwdf6BUl6QN9DOZDTyDfmMCrDy-hgq817NoVlevRJE4puYarIsjSj85zGfOZg/exec";
+    const TWEET_TEXT = "Just applied for the Mask Hood NFT Whitelist! 🎭🔥 Check out the 3D masks & pre-reveal drops on OpenSea: https://opensea.io/collection #NFT #MaskHood";
+
+    document.getElementById("tweetBtn").addEventListener("click", () => {
+      const wallet = document.getElementById("wallet").value.trim();
+      const text = wallet ? `${TWEET_TEXT}\nWallet: ${wallet.slice(0,6)}...${wallet.slice(-4)}` : TWEET_TEXT;
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    document.getElementById("wlForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("msg");
+      const wallet = document.getElementById("wallet").value.trim();
+      const handle = document.getElementById("handle").value.trim();
+      const tweetUrl = document.getElementById("tweetUrl").value.trim();
+
+      if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
+        msg.textContent = "সঠিক EVM (0x...) ওয়ালেট দিন।";
+        return;
+      }
+
+      msg.textContent = "Submitting...";
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet, handle, tweetUrl })
+        });
+        msg.textContent = "সাবমিট হয়েছে! Sheet-এ আপনার এন্ট্রি যাচাই করে নিন।";
+        e.target.reset();
+      } catch (err) {
+        msg.textContent = "সাবমিটে সমস্যা হয়েছে, আবার চেষ্টা করুন।";
+      }
+    });
+  </script>
+</body>
+</html>
